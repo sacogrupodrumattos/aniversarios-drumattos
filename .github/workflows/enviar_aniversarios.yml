@@ -1,0 +1,28 @@
+name: Lembrete Aniversarios WhatsApp
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # 8h BRT (UTC-3), todo dia
+  workflow_dispatch:        # permite rodar manualmente pelo GitHub
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Enviar lembretes
+        env:
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          PHONE_NUMBER_ID: ${{ secrets.PHONE_NUMBER_ID }}
+        run: python enviar_aniversarios_api.py
