@@ -110,27 +110,25 @@ def formato_pessoa_casa(a):
 
 
 def montar_corpo(aniversariantes, aniv_casa=None):
-    """Monta o texto do {{2}} do template."""
+    """Monta o texto do {{2}} do template (sem quebras de linha — restricao Meta)."""
     partes = []
     if aniversariantes:
         lideres = [a for a in aniversariantes if a["lideranca"]]
         demais  = [a for a in aniversariantes if not a["lideranca"]]
         if lideres and demais:
-            bloco  = "⭐ *Liderancas:*\n" + "\n".join("- " + formato_pessoa(a) for a in lideres)
-            bloco += "\n\n👥 *Colaboradores:*\n" + "\n".join("- " + formato_pessoa(a) for a in demais)
+            itens = ["⭐ " + formato_pessoa(a) for a in lideres] + ["👤 " + formato_pessoa(a) for a in demais]
         else:
-            bloco = "🎂 *Aniversariantes:*\n" + "\n".join("- " + formato_pessoa(a) for a in aniversariantes)
-        partes.append(bloco)
+            itens = [formato_pessoa(a) for a in aniversariantes]
+        partes.append("🎂 Aniversariantes: " + " | ".join(itens))
     if aniv_casa:
         lid_casa    = [a for a in aniv_casa if a["lideranca"]]
         demais_casa = [a for a in aniv_casa if not a["lideranca"]]
         if lid_casa and demais_casa:
-            bloco_casa  = "⭐ *Liderancas:*\n" + "\n".join("- " + formato_pessoa_casa(a) for a in lid_casa)
-            bloco_casa += "\n\n👥 *Colaboradores:*\n" + "\n".join("- " + formato_pessoa_casa(a) for a in demais_casa)
+            itens_casa = ["⭐ " + formato_pessoa_casa(a) for a in lid_casa] + ["👤 " + formato_pessoa_casa(a) for a in demais_casa]
         else:
-            bloco_casa = "🏢 *Aniversario de Casa:*\n" + "\n".join("- " + formato_pessoa_casa(a) for a in aniv_casa)
-        partes.append(bloco_casa)
-    return "\n\n".join(partes)
+            itens_casa = [formato_pessoa_casa(a) for a in aniv_casa]
+        partes.append("🏢 Aniversario de Casa: " + " | ".join(itens_casa))
+    return "  ".join(partes)
 
 
 # -- Leitura da planilha ------------------------------------------------------
