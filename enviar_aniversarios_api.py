@@ -109,26 +109,30 @@ def formato_pessoa_casa(a):
     return f"{base} ({sufixo})"
 
 
-def montar_corpo(aniversariantes, aniv_casa=None):
-    """Monta o texto do {{2}} do template (sem quebras de linha — restricao Meta)."""
-    partes = []
-    if aniversariantes:
-        lideres = [a for a in aniversariantes if a["lideranca"]]
-        demais  = [a for a in aniversariantes if not a["lideranca"]]
-        if lideres and demais:
-            itens = ["⭐ " + formato_pessoa(a) for a in lideres] + ["👤 " + formato_pessoa(a) for a in demais]
-        else:
-            itens = [formato_pessoa(a) for a in aniversariantes]
-        partes.append("🎂 Aniversariantes: " + " | ".join(itens))
-    if aniv_casa:
-        lid_casa    = [a for a in aniv_casa if a["lideranca"]]
-        demais_casa = [a for a in aniv_casa if not a["lideranca"]]
-        if lid_casa and demais_casa:
-            itens_casa = ["⭐ " + formato_pessoa_casa(a) for a in lid_casa] + ["👤 " + formato_pessoa_casa(a) for a in demais_casa]
-        else:
-            itens_casa = [formato_pessoa_casa(a) for a in aniv_casa]
-        partes.append("🏢 Aniversario de Casa: " + " | ".join(itens_casa))
-    return "  ".join(partes)
+def montar_lista_niver(aniversariantes):
+    """Monta o texto do {{2}}: lista de aniversariantes (sem quebras de linha)."""
+    if not aniversariantes:
+        return "Nenhum nesta data"
+    lideres = [a for a in aniversariantes if a["lideranca"]]
+    demais  = [a for a in aniversariantes if not a["lideranca"]]
+    if lideres and demais:
+        itens = ["⭐ " + formato_pessoa(a) for a in lideres] + [formato_pessoa(a) for a in demais]
+    else:
+        itens = [formato_pessoa(a) for a in aniversariantes]
+    return "Aniversariantes: " + " | ".join(itens)
+
+
+def montar_lista_casa(aniv_casa):
+    """Monta o texto do {{3}}: lista de aniversario de casa (sem quebras de linha)."""
+    if not aniv_casa:
+        return "Nenhum nesta data"
+    lid_casa    = [a for a in aniv_casa if a["lideranca"]]
+    demais_casa = [a for a in aniv_casa if not a["lideranca"]]
+    if lid_casa and demais_casa:
+        itens = ["⭐ " + formato_pessoa_casa(a) for a in lid_casa] + [formato_pessoa_casa(a) for a in demais_casa]
+    else:
+        itens = [formato_pessoa_casa(a) for a in aniv_casa]
+    return "Aniversario de Casa: " + " | ".join(itens)
 
 
 # -- Leitura da planilha ------------------------------------------------------
@@ -257,7 +261,7 @@ def registrar_envio(hoje, telefone, destinatario, status, detalhe=""):
 
 
 # -- WhatsApp Cloud API --------------------------------------------------------
-def enviar_via_api(telefone, nome_destinatario, corpo_msg):
+def enviar_via_api(telefone, nome_destinatario, lista_niver, lista_casa):
     if not WHATSAPP_TOKEN or not PHONE_NUMBER_ID:
         raise RuntimeError("WHATSAPP_TOKEN ou PHONE_NUMBER_ID nao definidos.")
 
@@ -274,7 +278,8 @@ def enviar_via_api(telefone, nome_destinatario, corpo_msg):
                     "type": "body",
                     "parameters": [
                         {"type": "text", "text": primeiro_nome(nome_destinatario)},
-                        {"type": "text", "text": corpo_msg},
+                        {"type": "text", "text": lista_niver},
+                        {"type": "text", "text": lista_casa},
                     ],
                 }
             ],
@@ -341,8 +346,9 @@ def main():
         relev_casa = [a for a in relev_casa if a["nome"].strip().lower() != d["nome"].strip().lower()]
 
         if relev or relev_casa:
-            corpo = montar_corpo(relev, relev_casa)
-            plano.append((d, relev, relev_casa, corpo))
+            lista_niver = montar_lista_niver(relev)
+            lista_casa  = montar_lista_casa(relev_casa)
+            plano.append((d, relev, relev_casa, lista_niver, lista_casa))
 
     print(f"\n📅 Data: {hoje.strftime('%d/%m/%Y')}")
     print(f"🎂 Aniversariantes de hoje: {len(aniversariantes)}")
@@ -361,11 +367,13 @@ def main():
 
     if args.simular:
         print("\n[SIMULACAO] Nenhuma mensagem foi enviada. Previa:\n")
-        for d, _, _, corpo in plano:
+        for d, _, _, lista_niver, lista_casa in plano:
             print(f"------ para {d['nome']} ({d['telefone'] or 'SEM TELEFONE'}) ------")
             print(f"Ola, {primeiro_nome(d['nome'])}! Seguem os lembretes de aniversario do dia:")
             print()
-            print(corpo)
+            print(f"🎂 {lista_niver}")
+            print()
+            print(f"🏢 {lista_casa}")
             print("\nEndomarketing Drumattos")
             print()
         return
@@ -375,7 +383,7 @@ def main():
         print(f"\n  MODO TESTE: todos os lembretes vao para {numero_teste}")
 
     enviados = falhas = pulados = 0
-    for idx, (d, _, _, corpo) in enumerate(plano, 1):
+    for idx, (d, _, _, lista_niver, lista_casa) in enumerate(plano, 1):
         destino = numero_teste or d["telefone"]
         rotulo  = f"{d['nome']} ({destino})"
         if not destino:
@@ -389,7 +397,7 @@ def main():
             continue
         print(f"  -> [{idx}/{len(plano)}] enviando para {rotulo}...")
         try:
-            msg_id = enviar_via_api(destino, d["nome"], corpo)
+            msg_id = enviar_via_api(destino, d["nome"], lista_niver, lista_casa)
             print(f"    OK enviado. (ID: {msg_id})")
             if not numero_teste:
                 registrar_envio(hoje, destino, d["nome"], "SUCESSO", msg_id)
