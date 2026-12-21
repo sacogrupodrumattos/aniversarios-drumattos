@@ -109,30 +109,29 @@ def formato_pessoa_casa(a):
     return f"{base} ({sufixo})"
 
 
+LS = "\u2028"  # Unicode Line Separator — renderiza como nova linha no WhatsApp
+
+
 def montar_lista_niver(aniversariantes):
-    """Monta o texto do {{2}}: lista de aniversariantes (sem quebras de linha)."""
+    """Monta o texto do {{2}}: lista de aniversariantes."""
     if not aniversariantes:
         return "Nenhum nesta data"
-    lideres = [a for a in aniversariantes if a["lideranca"]]
-    demais  = [a for a in aniversariantes if not a["lideranca"]]
-    if lideres and demais:
-        itens = ["⭐ " + formato_pessoa(a) for a in lideres] + [formato_pessoa(a) for a in demais]
-    else:
-        itens = [formato_pessoa(a) for a in aniversariantes]
-    return "Aniversariantes: " + " | ".join(itens)
+    itens = []
+    for a in aniversariantes:
+        prefix = "⭐ " if a["lideranca"] else "• "
+        itens.append(prefix + formato_pessoa(a))
+    return LS.join(itens)
 
 
 def montar_lista_casa(aniv_casa):
-    """Monta o texto do {{3}}: lista de aniversario de casa (sem quebras de linha)."""
+    """Monta o texto do {{3}}: lista de aniversario de casa."""
     if not aniv_casa:
         return "Nenhum nesta data"
-    lid_casa    = [a for a in aniv_casa if a["lideranca"]]
-    demais_casa = [a for a in aniv_casa if not a["lideranca"]]
-    if lid_casa and demais_casa:
-        itens = ["⭐ " + formato_pessoa_casa(a) for a in lid_casa] + [formato_pessoa_casa(a) for a in demais_casa]
-    else:
-        itens = [formato_pessoa_casa(a) for a in aniv_casa]
-    return "Aniversario de Casa: " + " | ".join(itens)
+    itens = []
+    for a in aniv_casa:
+        prefix = "⭐ " if a["lideranca"] else "• "
+        itens.append(prefix + formato_pessoa_casa(a))
+    return LS.join(itens)
 
 
 # -- Leitura da planilha ------------------------------------------------------
