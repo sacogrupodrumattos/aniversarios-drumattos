@@ -113,22 +113,24 @@ LS = "\u2028"  # Unicode Line Separator — renderiza como nova linha no WhatsAp
 
 
 def montar_lista_niver(aniversariantes):
-    """Monta o texto do {{2}}: lista de aniversariantes."""
+    """Monta o texto do {{2}}: lista de aniversariantes (lideranca primeiro)."""
     if not aniversariantes:
         return "Nenhum nesta data"
+    ordenados = sorted(aniversariantes, key=lambda a: (0 if a["lideranca"] else 1))
     itens = []
-    for a in aniversariantes:
+    for a in ordenados:
         prefix = "⭐ " if a["lideranca"] else "• "
         itens.append(prefix + formato_pessoa(a))
     return LS.join(itens)
 
 
 def montar_lista_casa(aniv_casa):
-    """Monta o texto do {{3}}: lista de aniversario de casa."""
+    """Monta o texto do {{3}}: lista de aniversario de casa (lideranca primeiro)."""
     if not aniv_casa:
         return "Nenhum nesta data"
+    ordenados = sorted(aniv_casa, key=lambda a: (0 if a["lideranca"] else 1))
     itens = []
-    for a in aniv_casa:
+    for a in ordenados:
         prefix = "⭐ " if a["lideranca"] else "• "
         itens.append(prefix + formato_pessoa_casa(a))
     return LS.join(itens)
@@ -357,7 +359,7 @@ def main():
     print(f"🏢 Aniversario de Casa hoje: {len(aniv_casa_todos)}")
     for a in aniv_casa_todos:
         tag = "  [lideranca]" if a["lideranca"] else ""
-        print(f"   . {a['nome']} - {a['anos_de_casa']} ano(s){tag}")
+        print(f"   . {a['nome']} - {a['cargo'] or '?'} / {a['setor'] or '?'} - {a['anos_de_casa']} ano(s){tag}")
     print(f"Lembretes a enviar: {len(plano)}")
 
     if not plano:
