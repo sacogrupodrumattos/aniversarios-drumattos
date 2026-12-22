@@ -91,25 +91,30 @@ def extrair_dia_mes(valor):
     return None
 
 
+def dois_primeiros_nomes(nome_completo):
+    partes = (nome_completo or "").strip().split()
+    return " ".join(partes[:2])
+
+
 def formato_pessoa(a):
-    nome, cargo, setor = a["nome"], a["cargo"], a["setor"]
-    if cargo and setor:
-        return f"{nome}, {cargo} de {setor}"
-    if cargo:
-        return f"{nome}, {cargo}"
+    nome = dois_primeiros_nomes(a["nome"])
+    setor = a["setor"]
     if setor:
         return f"{nome} ({setor})"
     return nome
 
 
 def formato_pessoa_casa(a):
-    base = formato_pessoa(a)
+    nome = dois_primeiros_nomes(a["nome"])
+    setor = a["setor"]
     anos = a.get("anos_de_casa", 0)
-    sufixo = "1 ano de casa" if anos == 1 else f"{anos} anos de casa"
-    return f"{base} ({sufixo})"
+    sufixo = "1 ano" if anos == 1 else f"{anos} anos"
+    if setor:
+        return f"{nome} ({setor}, {sufixo})"
+    return f"{nome} ({sufixo})"
 
 
-LS = "\u2028"  # Unicode Line Separator — renderiza como nova linha no WhatsApp
+SEP = " • "  # separador entre pessoas na mesma linha
 
 
 def montar_lista_niver(aniversariantes):
@@ -119,9 +124,9 @@ def montar_lista_niver(aniversariantes):
     ordenados = sorted(aniversariantes, key=lambda a: (0 if a["lideranca"] else 1))
     itens = []
     for a in ordenados:
-        prefix = "⭐ " if a["lideranca"] else "• "
-        itens.append(prefix + formato_pessoa(a))
-    return LS.join(itens)
+        sufixo = " [Liderança]" if a["lideranca"] else ""
+        itens.append(formato_pessoa(a) + sufixo)
+    return SEP.join(itens)
 
 
 def montar_lista_casa(aniv_casa):
@@ -131,9 +136,9 @@ def montar_lista_casa(aniv_casa):
     ordenados = sorted(aniv_casa, key=lambda a: (0 if a["lideranca"] else 1))
     itens = []
     for a in ordenados:
-        prefix = "⭐ " if a["lideranca"] else "• "
-        itens.append(prefix + formato_pessoa_casa(a))
-    return LS.join(itens)
+        sufixo = " [Liderança]" if a["lideranca"] else ""
+        itens.append(formato_pessoa_casa(a) + sufixo)
+    return SEP.join(itens)
 
 
 # -- Leitura da planilha ------------------------------------------------------
