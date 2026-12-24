@@ -91,9 +91,19 @@ def extrair_dia_mes(valor):
     return None
 
 
+PARTICULAS = {"da", "de", "do", "das", "dos", "e"}
+
 def dois_primeiros_nomes(nome_completo):
     partes = (nome_completo or "").strip().split()
-    return " ".join(partes[:2])
+    if len(partes) <= 2:
+        return " ".join(partes)
+    resultado = list(partes[:2])
+    for extra in partes[2:]:
+        if resultado[-1].lower() in PARTICULAS:
+            resultado.append(extra)
+        else:
+            break
+    return " ".join(resultado)
 
 
 def formato_pessoa(a):
